@@ -1,0 +1,46 @@
+compressor:
+  type: "pooling"  # Options: pooling, sparse
+  hidden_size: 768
+  compression_ratio: 10
+  max_seq_length: 4096
+  
+  # Pooling-specific
+  pooling_type: "mean"  # Options: mean, max, learned
+  use_learned_projection: true
+  
+  # Sparse-specific
+  num_heads: 8
+  use_gumbel_softmax: true
+  temperature: 1.0
+
+backbone:
+  model_name_or_path: "allenai/longformer-base-4096"
+  use_compression: true
+  compression_adapter_size: 768
+  freeze_base_model: false
+
+training:
+  batch_size: 8
+  learning_rate: 1e-4
+  num_epochs: 10
+  warmup_steps: 1000
+  gradient_accumulation_steps: 4
+  mixed_precision: "fp16"
+  checkpoint_every_n_steps: 1000
+  eval_every_n_steps: 500
+  log_every_n_steps: 10
+  output_dir: "./outputs"
+
+loss:
+  reconstruction_weight: 1.0
+  distillation_weight: 1.0
+  sparsity_weight: 0.01
+  temperature: 4.0
+  use_kl_divergence: true
+
+data:
+  train_path: "./data/train.jsonl"
+  val_path: "./data/val.jsonl"
+  tokenizer_name: "allenai/longformer-base-4096"
+  max_length: 4096
+  num_workers: 4
